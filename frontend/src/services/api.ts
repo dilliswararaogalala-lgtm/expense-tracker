@@ -26,6 +26,13 @@ api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config as typeof error.config & { _retry?: boolean };
+    const url: string = original?.url ?? "";
+
+    // Never intercept auth endpoints — login/register errors should surface
+    // directly, and refresh 401 must not trigger another refresh (infinite loop).
+    if (url.includes("/auth/")) {
+      return Promise.reject(error);
+    }
 
     if (error.response?.status !== 401 || original._retry) {
       return Promise.reject(error);
