@@ -32,7 +32,7 @@ export const categoryController = {
 
   async update(c: Context) {
     const userId = c.get("userId");
-    const categoryId = c.req.param("id");
+    const categoryId = c.req.param("id")!;
     const body = await c.req.json().catch(() => null);
     if (!body) return c.json({ success: false, message: "Invalid JSON body" }, 400);
 
@@ -55,7 +55,7 @@ export const categoryController = {
 
   async delete(c: Context) {
     const userId = c.get("userId");
-    const categoryId = c.req.param("id");
+    const categoryId = c.req.param("id")!;
 
     try {
       await categoryService.deleteCategory(userId, categoryId);
