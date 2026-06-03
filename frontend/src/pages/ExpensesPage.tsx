@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Receipt } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Receipt, Check, ChevronDown } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,13 +19,6 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: "CASH", label: "Cash" },
@@ -92,6 +85,107 @@ function Toast({
   );
 }
 
+interface PickerOption {
+  value: string;
+  label: string;
+  color?: string;
+}
+
+function OptionPicker({
+  options,
+  value,
+  onChange,
+  placeholder = "Select…",
+}: {
+  options: PickerOption[];
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+      >
+        {selected ? (
+          <span className="flex items-center gap-2">
+            {selected.color && (
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ background: selected.color }}
+              />
+            )}
+            {selected.label}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{placeholder}</span>
+        )}
+        <ChevronDown
+          className={`h-4 w-4 opacity-50 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          className="absolute left-0 right-0 top-full mt-1 rounded-md border shadow-lg"
+          style={{
+            zIndex: 100,
+            backgroundColor: "hsl(var(--popover))",
+            color: "hsl(var(--popover-foreground))",
+          }}
+        >
+          <div className="max-h-[220px] overflow-y-auto p-1">
+            {options.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center gap-2.5 rounded-sm px-3 py-2 text-sm transition-colors hover:bg-accent hover:text-accent-foreground ${
+                  value === opt.value ? "bg-accent/50" : ""
+                }`}
+              >
+                {opt.color && (
+                  <span
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: opt.color }}
+                  />
+                )}
+                <span className="flex-1 text-left">{opt.label}</span>
+                {value === opt.value && <Check className="h-4 w-4 text-primary" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ExpenseFormDialog({
   open,
   onClose,
@@ -140,7 +234,7 @@ function ExpenseFormDialog({
   }, [initial, reset]);
 
   const selectedCategory = watch("categoryId");
-  const selectedPayment = watch("paymentMethod");
+  const selectedPayment = watch("paymentMethod") as PaymentMethod;
 
   const onSubmit = async (data: FormValues) => {
     await onSave(data);
@@ -153,6 +247,19 @@ function ExpenseFormDialog({
           <DialogTitle>{initial ? "Edit Expense" : "Add Expense"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-1">
+            <Label>Category *</Label>
+            <OptionPicker
+              options={expenseCategories.map((c) => ({ value: c._id, label: c.name, color: c.color }))}
+              value={selectedCategory}
+              onChange={(v) => setValue("categoryId", v, { shouldValidate: true })}
+              placeholder="Select category"
+            />
+            {errors.categoryId && (
+              <p className="text-xs text-destructive">{errors.categoryId.message}</p>
+            )}
+          </div>
+
           <div className="space-y-1">
             <Label htmlFor="amount">Amount *</Label>
             <Input
@@ -169,34 +276,6 @@ function ExpenseFormDialog({
           </div>
 
           <div className="space-y-1">
-            <Label>Category *</Label>
-            <Select
-              value={selectedCategory}
-              onValueChange={(v) => setValue("categoryId", v, { shouldValidate: true })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent>
-                {expenseCategories.map((cat) => (
-                  <SelectItem key={cat._id} value={cat._id}>
-                    <span className="flex items-center gap-2">
-                      <span
-                        className="inline-block h-2.5 w-2.5 rounded-full"
-                        style={{ background: cat.color }}
-                      />
-                      {cat.name}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.categoryId && (
-              <p className="text-xs text-destructive">{errors.categoryId.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1">
             <Label htmlFor="transactionDate">Date *</Label>
             <Input id="transactionDate" type="date" {...register("transactionDate")} />
             {errors.transactionDate && (
@@ -206,23 +285,11 @@ function ExpenseFormDialog({
 
           <div className="space-y-1">
             <Label>Payment Method</Label>
-            <Select
+            <OptionPicker
+              options={PAYMENT_METHODS}
               value={selectedPayment}
-              onValueChange={(v) =>
-                setValue("paymentMethod", v as PaymentMethod, { shouldValidate: true })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {PAYMENT_METHODS.map((m) => (
-                  <SelectItem key={m.value} value={m.value}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              onChange={(v) => setValue("paymentMethod", v as PaymentMethod, { shouldValidate: true })}
+            />
           </div>
 
           <div className="space-y-1">
