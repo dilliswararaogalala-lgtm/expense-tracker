@@ -41,4 +41,19 @@ export const userRepository = {
     });
     return doc !== null;
   },
+
+  async updateProfile(userId: string, updates: { name?: string; email?: string }): Promise<User | null> {
+    return col().findOneAndUpdate(
+      { _id: new ObjectId(userId) },
+      { $set: { ...updates, updatedAt: new Date() } },
+      { returnDocument: "after" },
+    );
+  },
+
+  async updatePassword(userId: string, hashedPassword: string): Promise<void> {
+    await col().updateOne(
+      { _id: new ObjectId(userId) },
+      { $set: { password: hashedPassword, updatedAt: new Date() } },
+    );
+  },
 };

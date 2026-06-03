@@ -8,6 +8,9 @@ import { categoriesRouter } from "./src/routes/categories.ts";
 import { expensesRouter } from "./src/routes/expenses.ts";
 import { incomeRouter } from "./src/routes/income.ts";
 import { transactionsRouter } from "./src/routes/transactions.ts";
+import { dashboardRouter } from "./src/routes/dashboard.ts";
+import { reportsRouter } from "./src/routes/reports.ts";
+import { usersRouter } from "./src/routes/users.ts";
 
 await connectDB();
 
@@ -31,6 +34,9 @@ app.route("/api/categories", categoriesRouter);
 app.route("/api/expenses", expensesRouter);
 app.route("/api/income", incomeRouter);
 app.route("/api/transactions", transactionsRouter);
+app.route("/api/dashboard", dashboardRouter);
+app.route("/api/reports", reportsRouter);
+app.route("/api/users", usersRouter);
 
 app.notFound((c) => c.json({ success: false, message: "Not found" }, 404));
 app.onError((err, c) => {
