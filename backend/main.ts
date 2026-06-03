@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { connectDB } from "./src/config/db.ts";
+import { securityHeaders } from "./src/middleware/securityHeadersMiddleware.ts";
+import { noSqlGuard } from "./src/middleware/noSqlGuardMiddleware.ts";
 import { healthRouter } from "./src/routes/health.ts";
 import { authRouter } from "./src/routes/auth.ts";
 import { categoriesRouter } from "./src/routes/categories.ts";
@@ -27,6 +29,8 @@ app.use(
 );
 
 app.use("*", logger());
+app.use("*", securityHeaders);
+app.use("*", noSqlGuard);
 
 app.route("/api", healthRouter);
 app.route("/api/auth", authRouter);
