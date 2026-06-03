@@ -8,6 +8,8 @@ import { RegisterPage } from "@/pages/RegisterPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CategoriesPage } from "@/pages/CategoriesPage";
 import { ExpensesPage } from "@/pages/ExpensesPage";
+import { IncomePage } from "@/pages/IncomePage";
+import { TransactionsPage } from "@/pages/TransactionsPage";
 
 function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -52,6 +54,26 @@ export default function App() {
               <ProtectedRoute>
                 <AppLayout>
                   <ExpensesPage />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/income"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <IncomePage />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/transactions"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <TransactionsPage />
                 </AppLayout>
               </ProtectedRoute>
             }

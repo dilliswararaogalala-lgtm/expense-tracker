@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { LayoutDashboard, Tags, LogOut, Wallet, Receipt } from "lucide-react";
+import { LayoutDashboard, Tags, LogOut, Wallet, Receipt, TrendingUp, ArrowLeftRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
@@ -34,6 +34,20 @@ export function Navbar() {
             >
               <Receipt className="h-4 w-4" />
               Expenses
+            </Link>
+            <Link
+              to="/income"
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <TrendingUp className="h-4 w-4" />
+              Income
+            </Link>
+            <Link
+              to="/transactions"
+              className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeftRight className="h-4 w-4" />
+              Transactions
             </Link>
             <Link
               to="/categories"
