@@ -1,0 +1,38 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { logger } from "hono/logger";
+import { connectDB } from "./src/config/db.ts";
+import { healthRouter } from "./src/routes/health.ts";
+import { authRouter } from "./src/routes/auth.ts";
+import { categoriesRouter } from "./src/routes/categories.ts";
+
+await connectDB();
+
+const app = new Hono();
+
+app.use(
+  "*",
+  cors({
+    origin: Deno.env.get("FRONTEND_URL") || "http://localhost:5173",
+    credentials: true,
+    allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+  }),
+);
+
+app.use("*", logger());
+
+app.route("/api", healthRouter);
+app.route("/api/auth", authRouter);
+app.route("/api/categories", categoriesRouter);
+
+app.notFound((c) => c.json({ success: false, message: "Not found" }, 404));
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ success: false, message: "Internal server error" }, 500);
+});
+
+const port = parseInt(Deno.env.get("PORT") || "3000");
+console.log(`Server running on http://localhost:${port}`);
+
+Deno.serve({ port }, app.fetch);
